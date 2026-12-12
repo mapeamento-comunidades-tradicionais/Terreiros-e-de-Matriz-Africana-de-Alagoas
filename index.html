@@ -474,6 +474,7 @@ tbody tr td:nth-child(2){font-weight:600}
 /* leaflet ajustes */
 .leaflet-container{font-family:'Archivo',sans-serif;background:#C9DCE9}
 .leaflet-interactive:focus{outline:none}
+.leaflet-paneMun-pane path.leaflet-interactive{cursor:inherit}
 path.leaflet-interactive:focus-visible{outline:none}
 .leaflet-bottom.leaflet-left,.leaflet-bottom.leaflet-right{margin-bottom:26px}
 .leaflet-control-scale-line{background:rgba(251,247,239,.9)!important;border-color:#96A4B0!important;color:#1A2530;font-size:10px;border-radius:0 0 3px 3px}
@@ -990,13 +991,6 @@ const gMunicipios = L.geoJSON(MUNICIPIOS,{
   onEachFeature:(f,l)=>{
     l.on('mouseover',()=>{ l.setStyle({weight:2.2,color:'#DD5420'}); l.bringToFront(); });
     l.on('mouseout',()=>{ gMunicipios.resetStyle(l); });
-    l.on('click',()=>{
-      const nm=f.properties.NM_MUN;
-      document.getElementById('fMunicipio').value=nm;
-      estado.municipio=nm; aplicar();
-      map.fitBounds(l.getBounds(),{padding:[40,40]});
-      aviso('Filtrado por '+nm);
-    });
     l.bindTooltip(()=>{
       const n=contagemMun[f.properties.NM_MUN]||0;
       return `<b>${f.properties.NM_MUN}</b><br>${n} terreiro${n===1?'':'s'} · ${f.properties.REGIAO}`;
@@ -1576,7 +1570,7 @@ function abrirInicio(){
     </div>
     <h4>Por onde começar</h4>
     <div class="atalhos">
-      <button class="atalho" data-atalho="mapa"><b>Explorar o mapa</b><small>Navegue pelos pontos e clique em um município para filtrar.</small></button>
+      <button class="atalho" data-atalho="mapa"><b>Explorar o mapa</b><small>Navegue pelos pontos e use os filtros do menu lateral para escolher um município.</small></button>
       <button class="atalho" data-atalho="pesquisa"><b>Pesquisar um terreiro</b><small>Busque por nome, bairro, município ou modalidade.</small></button>
       <button class="atalho" data-atalho="estatisticas"><b>Ver estatísticas</b><small>Cinco painéis, um para cada módulo do questionário.</small></button>
       <button class="atalho" data-atalho="cadastro"><b>Enviar um cadastro</b><small>Registre uma casa ainda não mapeada pela equipe.</small></button>
