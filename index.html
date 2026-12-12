@@ -986,17 +986,28 @@ function estiloMunicipio(f, escuro){
   }
   return base;
 }
+/* destaque e etiqueta de um município por vez: evita etiquetas presas ao mover o mouse rápido */
+let munAtivo=null;
+function soltarMun(l){ gMunicipios.resetStyle(l); l.closeTooltip(); if(munAtivo===l) munAtivo=null; }
+function soltarTodosMun(){ munAtivo=null; gMunicipios.eachLayer(l=>{ l.closeTooltip(); gMunicipios.resetStyle(l); }); }
 const gMunicipios = L.geoJSON(MUNICIPIOS,{
   pane:'paneMun', style:f=>estiloMunicipio(f),
   onEachFeature:(f,l)=>{
-    l.on('mouseover',()=>{ l.setStyle({weight:2.2,color:'#DD5420'}); l.bringToFront(); });
-    l.on('mouseout',()=>{ gMunicipios.resetStyle(l); });
+    l.on('mouseover',()=>{
+      if(munAtivo && munAtivo!==l) soltarMun(munAtivo);
+      munAtivo=l; l.setStyle({weight:2.2,color:'#DD5420'}); l.bringToFront();
+    });
+    l.on('mouseout',()=>soltarMun(l));
+    l.on('click',()=>soltarMun(l));
     l.bindTooltip(()=>{
       const n=contagemMun[f.properties.NM_MUN]||0;
       return `<b>${f.properties.NM_MUN}</b><br>${n} terreiro${n===1?'':'s'} · ${f.properties.REGIAO}`;
     },{sticky:true,direction:'top',className:'dica-mun'});
   }
 }).addTo(map);
+
+map.on('mouseout zoomstart movestart',soltarTodosMun);
+map.getContainer().addEventListener('mouseleave',soltarTodosMun);
 
 /* rótulos de municípios */
 const gRotulos = L.layerGroup([],{pane:'paneRot'});
@@ -2796,7 +2807,8 @@ function abrirSobre(){
     <p>Leaflet 1.9 para o mapa, Leaflet.markercluster para o agrupamento de pontos e Leaflet.heat para a superfície de densidade. Mapas base: Esri World Street Map e Esri World Imagery, ambos de uso livre sem chave de acesso.</p>
     <h4>Créditos</h4>
     <p style="margin-bottom:0">Mapeamento dos Povos e Comunidades Tradicionais de Terreiro e de Matriz Africana de Alagoas — Secretaria de Estado da Mulher e dos Direitos Humanos (SEDH) e Universidade Estadual de Alagoas (UNEAL) · <i>Ad sapientiam populi</i>.</p>
-  `);
+  
+    <p style="font-size:11.5px;color:var(--texto-fraco)">Versão do sistema: 12/12/2026 — etiquetas dos municípios corrigidas.</p>`);
 }
 
 /* ============ RODAPÉ / EVENTOS DE MAPA ============ */
