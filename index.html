@@ -546,8 +546,13 @@ path.leaflet-interactive:focus-visible{outline:none}
 .logo-sedh{position:absolute;right:18px;top:calc(50% + 2px);transform:translateY(-50%);z-index:3;height:76px;width:auto;
   filter:drop-shadow(0 1px 2px rgba(42,17,5,.85)) drop-shadow(0 0 8px rgba(42,17,5,.45))}
 .topo-faixa1{grid-template-columns:172px minmax(0,1fr) 178px}
-nav#principal button{padding:8px 11px}
-nav#principal button[aria-current="true"]::after{left:11px;right:11px}
+nav#principal button{padding:8px 9px;font-size:12px;letter-spacing:.055em}
+nav#principal button[aria-current="true"]::after{left:9px;right:9px}
+@media (min-width:1181px) and (max-width:1366px){
+  nav#principal button{padding:8px 6px;font-size:11.5px;letter-spacing:.035em}
+  nav#principal button[aria-current="true"]::after{left:6px;right:6px}
+  .topo-faixa2{padding-right:178px;padding-left:160px}
+}
 .topo-faixa2{padding:0 186px 0 164px}
 .leg-conta{font-size:11.5px;color:var(--texto);padding:0 0 8px;margin:0 0 9px;border-bottom:1px solid var(--papel-3)}
 .leg-conta b{color:var(--brasa);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:2px}
@@ -566,6 +571,17 @@ nav#principal button[aria-current="true"]::after{left:11px;right:11px}
   .titulo-projeto{font-size:10px}
   .topo-faixa2{padding-left:104px}
 }
+/* CONTATO */
+.ct-cartao{display:flex;gap:16px;align-items:center;padding:18px;border:1px solid var(--linha);border-left:4px solid var(--terra);border-radius:10px;background:#fff;margin:4px 0 20px}
+.ct-icone{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--papel-2);color:var(--terra);font-size:26px}
+.ct-rot{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-fraco)}
+.ct-email{display:inline-block;font-size:1.25rem;font-weight:700;color:var(--tinta);margin:2px 0 10px;word-break:break-all}
+.ct-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.ct-acoes .botao{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:auto;padding:9px 16px}
+.ct-tit{margin:0 0 8px;font-size:.95rem;color:var(--tinta)}
+.ct-lista{margin:0 0 18px;padding-left:20px;line-height:1.6;color:var(--texto)}
+.ct-lista li::marker{color:var(--terra)}
+.ct-nota{font-size:.82rem;color:var(--texto-fraco);border-top:1px solid var(--linha);padding-top:12px}
 /* APRESENTAÇÃO */
 .ap-autor{display:flex;align-items:center;gap:20px;margin:4px 0 18px;padding:0 0 16px;border-bottom:1px solid var(--linha)}
 .ap-foto{flex:0 0 auto;width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px var(--terra),0 6px 16px rgba(42,23,16,.18);background:var(--papel-2)}
@@ -634,6 +650,7 @@ nav#principal button[aria-current="true"]::after{left:11px;right:11px}
     <button data-vista="pesquisa">PESQUISA</button>
     <button data-vista="cadastro">CADASTRO</button>
     <button data-vista="sobre">SOBRE</button>
+    <button data-vista="contato">CONTATO</button>
     <button data-vista="dados" class="nav-baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>BAIXAR DADOS</button>
   </nav>
   </div>
@@ -1545,6 +1562,7 @@ function irPara(vista){
   document.getElementById('btCamadas').setAttribute('aria-pressed', String(vista==='camadas'));
   if(vista==='cadastro') abrirCadastro();
   if(vista==='sobre') abrirSobre();
+  if(vista==='contato') abrirContato();
   if(vista==='dados') abrirDados();
 }
 
@@ -1581,6 +1599,34 @@ function abrirApresentacao(){
     const alvo = document.getElementById(b.dataset.ap);
     pCorpo.scrollTo({top: alvo.offsetTop - pCorpo.offsetTop - 8, behavior:'smooth'});
   }));
+}
+/* ---- CONTATO ---- */
+const EMAIL_CONTATO = 'mapeamento@uneal.edu.br';
+function abrirContato(){
+  abrirPainel('Contato','Fale com a equipe do mapeamento',`
+    <div class="ct-cartao">
+      <div class="ct-icone" aria-hidden="true">✉</div>
+      <div>
+        <div class="ct-rot">E-mail do projeto</div>
+        <a class="ct-email" href="mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent('Mapeamento dos Terreiros de Alagoas')}">${EMAIL_CONTATO}</a>
+        <div class="ct-acoes">
+          <a class="botao brasa" href="mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent('Mapeamento dos Terreiros de Alagoas')}">Escrever e-mail</a>
+          <button class="botao vazado" id="ctCopiar" type="button">Copiar endereço</button>
+        </div>
+      </div>
+    </div>
+    <h4 class="ct-tit">Escreva para a equipe para:</h4>
+    <ul class="ct-lista">
+      <li>corrigir ou completar informações de um terreiro já mapeado;</li>
+      <li>indicar uma casa de axé que ainda não aparece no mapa;</li>
+      <li>pedir a retirada ou a mudança da localização de um terreiro;</li>
+      <li>solicitar dados, entrevistas ou informações sobre a pesquisa.</li>
+    </ul>
+    <p class="ct-nota">Realização: Secretaria de Estado dos Direitos Humanos (SEDH – AL) e Universidade Estadual de Alagoas (UNEAL), com o Núcleo de Estudos Afro-Brasileiros (NEAB/UNEAL).</p>`);
+  pCorpo.querySelector('#ctCopiar').addEventListener('click',async e=>{
+    try{ await navigator.clipboard.writeText(EMAIL_CONTATO); aviso('E-mail copiado'); }
+    catch(_){ prompt('Copie o e-mail:',EMAIL_CONTATO); }
+  });
 }
 /* ---- INÍCIO ---- */
 function abrirInicio(){
@@ -2829,7 +2875,8 @@ function abrirSobre(){
     <h4>Créditos</h4>
     <p style="margin-bottom:0">Mapeamento dos Povos e Comunidades Tradicionais de Terreiro e de Matriz Africana de Alagoas — Secretaria de Estado da Mulher e dos Direitos Humanos (SEDH) e Universidade Estadual de Alagoas (UNEAL) · <i>Ad sapientiam populi</i>.</p>
   
-    <p style="font-size:11.5px;color:var(--texto-fraco)">Versão do sistema: 14/12/2026 — equipe do projeto (4 integrantes).</p>`);
+    <p>Contato: <a href="mailto:mapeamento@uneal.edu.br">mapeamento@uneal.edu.br</a></p>
+    <p style="font-size:11.5px;color:var(--texto-fraco)">Versão do sistema: 15/12/2026 — contato do projeto.</p>`);
 }
 
 /* ============ RODAPÉ / EVENTOS DE MAPA ============ */
