@@ -916,8 +916,26 @@ const estado = {
 };
 
 /* ============ MAPA ============ */
-const map = L.map('mapa',{ zoomControl:false, minZoom:5, maxZoom:18, preferCanvas:false })
+const map = L.map('mapa',{ zoomControl:false, minZoom:5, maxZoom:18, preferCanvas:false, zoomSnap:0.25, zoomDelta:0.5 })
   .fitBounds(LIMITES);
+/* Enquadra Alagoas na parte do mapa que fica visível: desconta o menu lateral
+   (quando aberto) e a coluna de botões da direita. No celular o menu começa fechado. */
+const TELA_ESTREITA = () => window.innerWidth <= 760;
+if(TELA_ESTREITA()) document.getElementById('lateral').classList.add('oculto');
+let usuarioMoveuMapa = false;
+function enquadrarAlagoas(animar){
+  map.invalidateSize({pan:false});
+  const lat = document.getElementById('lateral');
+  const esq = (!lat.classList.contains('oculto') && !TELA_ESTREITA()) ? lat.getBoundingClientRect().width : 0;
+  const dir = TELA_ESTREITA() ? 62 : 78;
+  map.fitBounds(LIMITES,{paddingTopLeft:[esq+12,14],paddingBottomRight:[dir,TELA_ESTREITA()?20:14],animate:!!animar});
+}
+enquadrarAlagoas(false);
+requestAnimationFrame(()=>enquadrarAlagoas(false));
+window.addEventListener('load',()=>{ if(!usuarioMoveuMapa) enquadrarAlagoas(false); });
+let _tEnq; window.addEventListener('resize',()=>{ clearTimeout(_tEnq); _tEnq=setTimeout(()=>{ if(!usuarioMoveuMapa) enquadrarAlagoas(false); },200); });
+map.getContainer().addEventListener('pointerdown',()=>{ usuarioMoveuMapa=true; },{once:true});
+map.getContainer().addEventListener('wheel',()=>{ usuarioMoveuMapa=true; },{once:true,passive:true});
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.control.scale({position:'bottomleft',imperial:false,metric:true,maxWidth:140}).addTo(map);
 
@@ -1435,7 +1453,7 @@ selCor.addEventListener('change',e=>{ estado.colorir=e.target.value; aplicar(); 
 document.getElementById('btEstat').addEventListener('click',()=>irPara('estatisticas'));
 document.getElementById('btOcultar').addEventListener('click',()=>document.getElementById('lateral').classList.add('oculto'));
 document.getElementById('alternaLateral').addEventListener('click',()=>document.getElementById('lateral').classList.remove('oculto'));
-document.getElementById('btExtensao').addEventListener('click',()=>map.fitBounds(LIMITES));
+document.getElementById('btExtensao').addEventListener('click',()=>enquadrarAlagoas(true));
 document.getElementById('btCamadas').addEventListener('click',()=>irPara('camadas'));
 
 function desenharResumo(){
@@ -2876,7 +2894,7 @@ function abrirSobre(){
     <p style="margin-bottom:0">Mapeamento dos Povos e Comunidades Tradicionais de Terreiro e de Matriz Africana de Alagoas — Secretaria de Estado da Mulher e dos Direitos Humanos (SEDH) e Universidade Estadual de Alagoas (UNEAL) · <i>Ad sapientiam populi</i>.</p>
   
     <p>Contato: <a href="mailto:mapeamento@uneal.edu.br">mapeamento@uneal.edu.br</a></p>
-    <p style="font-size:11.5px;color:var(--texto-fraco)">Versão do sistema: 15/12/2026 — contato do projeto.</p>`);
+    <p style="font-size:11.5px;color:var(--texto-fraco)">Versão do sistema: 15/12/2026 — mapa abre enquadrado em Alagoas.</p>`);
 }
 
 /* ============ RODAPÉ / EVENTOS DE MAPA ============ */
